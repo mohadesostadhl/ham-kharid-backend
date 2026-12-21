@@ -1,5 +1,8 @@
 # Hamkharid API
 
+Final four-phase delivery, test accounts, admin setup and remaining external steps:
+[FINAL_DELIVERY.md](docs/FINAL_DELIVERY.md). AI assistance: [AI_DISCLOSURE.md](AI_DISCLOSURE.md).
+
 Django + Django REST Framework + PostgreSQL. Independent local Git repository.
 
 ```powershell
