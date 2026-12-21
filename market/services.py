@@ -73,7 +73,8 @@ def require_owner(campaign: Campaign, user: User) -> None:
 def update_threshold(campaign: Campaign) -> None:
     campaign.status = (
         Campaign.Status.FUNDED
-        if campaign.reserved_quantity >= campaign.min_quantity
+        if campaign.reserved_quantity
+        >= (campaign.capacity if campaign.sale_mode == "festival" else campaign.min_quantity)
         else Campaign.Status.ACTIVE
     )
     campaign.save(update_fields=["status", "reserved_quantity"])
@@ -148,7 +149,11 @@ def settle_campaign(campaign_id: int) -> bool:
     campaign = Campaign.objects.select_for_update().get(pk=campaign_id)
     if campaign.status not in ("active", "funded") or campaign.deadline > timezone.now():
         return False
-    successful = campaign.reserved_quantity >= campaign.min_quantity
+    successful = (
+        campaign.reserved_quantity > 0
+        if campaign.sale_mode == "festival"
+        else campaign.reserved_quantity >= campaign.min_quantity
+    )
     for reservation in campaign.reservations.filter(status=Reservation.Status.ACTIVE):
         if successful:
             Order.objects.get_or_create(

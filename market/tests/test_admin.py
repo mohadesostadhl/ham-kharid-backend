@@ -150,6 +150,7 @@ class AdminTests(TestCase):
             "status": "draft",
             "reserved_quantity": 0,
         }
+        data["sale_mode"] = "festival"
         self.assertTrue(CampaignAdminForm(data=data).is_valid())
         for field, value in (
             ("group_price", 100000),

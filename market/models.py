@@ -52,6 +52,11 @@ class Campaign(models.Model):
         FAILED = "failed", "ناموفق"
 
     product = models.ForeignKey(Product, on_delete=models.PROTECT, related_name="campaigns")
+    sale_mode = models.CharField(
+        max_length=12,
+        default="festival",
+        choices=[("festival", "جشنواره B2C"), ("collective", "خرید گروهی قدیمی")],
+    )
     title = models.CharField(max_length=160)
     group_price = models.PositiveBigIntegerField()
     min_quantity = models.PositiveIntegerField()

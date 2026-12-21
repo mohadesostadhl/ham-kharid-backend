@@ -8,9 +8,9 @@ from .exceptions import BusinessError
 from .models import Campaign, Category, Order, Product, Reservation, User, WalletTransaction
 from .services import advance_order, cancel_reservation, publish_campaign, settle_campaign
 
-admin.site.site_header = "Hamkharid administration"
-admin.site.site_title = "Hamkharid admin"
-admin.site.index_title = "Marketplace management"
+admin.site.site_header = "مدیریت هم‌خرید"
+admin.site.site_title = "مدیریت جشنواره‌ها"
+admin.site.index_title = "مدیریت کالا، مشتری و سفارش"
 
 
 @admin.register(User)
@@ -45,6 +45,11 @@ class ProductAdmin(admin.ModelAdmin):
     readonly_fields = ("created_at",)
     list_select_related = ("seller", "category")
 
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        if db_field.name == "seller":
+            kwargs["queryset"] = User.objects.filter(role=User.Role.SELLER)
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)
+
 
 def run_action(model_admin, request, queryset, operation):
     completed = 0
@@ -64,6 +69,8 @@ class CampaignAdminForm(ModelForm):
 
     def clean(self):
         data = super().clean()
+        if not data.get("sale_mode"):
+            data["sale_mode"] = "festival"
         product = data.get("product")
         price = data.get("group_price")
         if product and price and price >= product.retail_price:

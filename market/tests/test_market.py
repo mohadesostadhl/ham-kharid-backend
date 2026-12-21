@@ -31,6 +31,7 @@ def fixtures():
         buyer_limit=3,
         deadline=timezone.now() + timedelta(days=1),
         status="active",
+        sale_mode="collective",
     )
     return seller, buyer, product, campaign
 
@@ -102,6 +103,22 @@ class BusinessTests(TestCase):
     def test_database_capacity_constraint(self):
         with self.assertRaises(IntegrityError), transaction.atomic():
             Campaign.objects.filter(pk=self.campaign.pk).update(reserved_quantity=6)
+
+    def test_festival_purchase_does_not_depend_on_collective_threshold(self):
+        self.campaign.sale_mode = "festival"
+        self.campaign.save()
+        reserve(self.campaign.pk, self.buyer, 1)
+        Campaign.objects.filter(pk=self.campaign.pk).update(deadline=timezone.now())
+        self.assertTrue(settle_campaign(self.campaign.pk))
+        self.assertEqual(Order.objects.get().quantity, 1)
+        self.assertFalse(settle_campaign(self.campaign.pk))
+
+    def test_empty_festival_has_no_orders(self):
+        self.campaign.sale_mode = "festival"
+        self.campaign.deadline = timezone.now()
+        self.campaign.save()
+        self.assertTrue(settle_campaign(self.campaign.pk))
+        self.assertFalse(Order.objects.exists())
 
 
 @override_settings(PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"])

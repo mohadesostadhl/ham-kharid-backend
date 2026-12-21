@@ -87,7 +87,8 @@ class CampaignSerializer(serializers.ModelSerializer):
         read_only_fields = ["reserved_quantity", "status"]
 
     def get_progress(self, obj):
-        return min(100, round(obj.reserved_quantity / obj.min_quantity * 100))
+        target = obj.capacity if obj.sale_mode == "festival" else obj.min_quantity
+        return min(100, round(obj.reserved_quantity / target * 100))
 
     def validate(self, attrs):
         product = attrs["product"]

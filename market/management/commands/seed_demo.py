@@ -91,6 +91,7 @@ class Command(BaseCommand):
                 title=name,
                 defaults={
                     "group_price": price,
+                    "sale_mode": "collective",
                     "min_quantity": minimum,
                     "capacity": capacity,
                     "buyer_limit": limit,
@@ -106,6 +107,19 @@ class Command(BaseCommand):
                     campaign.save(update_fields=["deadline"])
                     settle_campaign(campaign.pk)
         product = Product.objects.get(visual="coffee", seller=sellers[0])
+        Campaign.objects.get_or_create(
+            title="جشنواره B2C قهوه | خرید تکی با قیمت عمده",
+            product=product,
+            defaults={
+                "sale_mode": "festival",
+                "group_price": 485000,
+                "min_quantity": 1,
+                "capacity": 100,
+                "buyer_limit": 5,
+                "deadline": timezone.now() + timedelta(days=30),
+                "status": "active",
+            },
+        )
         Campaign.objects.get_or_create(
             title="قهوهٔ تک‌خاستگاه | پیش‌نویس نمونه",
             product=product,
