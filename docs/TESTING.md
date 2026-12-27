@@ -1,5 +1,17 @@
 # Testing and verification
 
+## Current delivery evidence — 2026-12-27
+
+44 Django tests pass locally, with Ruff and migration consistency checks. The hosted
+Vercel browser journeys for seller/admin access and buyer credit through recorded
+shipment passed. Two final-audit browser tests also passed on production for five
+pages at 1440px/375px, the 32-row phase matrix, twelve scenario dossiers, funnel
+validation and keyboard BMC selection. Frontend typecheck, lint and build passed.
+See FINAL_DELIVERY.md and `/delivery` for remaining student-provided information.
+
+The remainder is a historical record; its local-only deployment statements and
+older test counts do not describe the current hosted release.
+
 This document records checks executed on 2026-10-27 and their scope.
 No public deployment is part of this delivery.
 

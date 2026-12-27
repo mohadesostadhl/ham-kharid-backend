@@ -1,5 +1,19 @@
 # Business rules
 
+## Current B2C behavior
+
+New campaigns use sale_mode=festival. Positive active purchases become orders after
+the deadline; there is no collective sales minimum. funded means capacity is filled
+for this mode. Full capacity stops new reservations but does not settle early.
+The authenticated owner may POST `/api/campaigns/{id}/finalize/` after the deadline.
+Repeating finalization does not create duplicate orders. Legacy collective mode
+retains the minimum-based transitions documented below.
+
+Credit is simulated, controlled by DEMO_WALLET_ENABLED (default 1), including in
+production. It does not represent deposits or banking. Seller accounts can enter
+Django admin with owner-scoped products/campaigns/orders; they cannot manage users
+or other sellers' data. The main lifecycle diagram below describes legacy mode.
+
 ## Campaign lifecycle
 
 ```mermaid
