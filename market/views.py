@@ -194,6 +194,17 @@ class CampaignViewSet(viewsets.GenericViewSet):
         reservation = services.reserve(campaign.pk, request.user, **serializer.validated_data)
         return Response(s.ReservationSerializer(reservation).data, status=201)
 
+    @action(detail=True, methods=["post"], permission_classes=[permissions.IsAuthenticated])
+    def finalize(self, request, pk=None):
+        campaign = self.get_object()
+        services.require_owner(campaign, request.user)
+        if not services.settle_campaign(campaign.pk):
+            campaign.refresh_from_db()
+            if campaign.status not in ("successful", "failed"):
+                raise BusinessError("نهایی‌سازی فقط پس از پایان مهلت جشنواره امکان‌پذیر است.")
+        campaign.refresh_from_db()
+        return Response(self.get_serializer(campaign).data)
+
 
 class ReservationViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [permissions.IsAuthenticated]

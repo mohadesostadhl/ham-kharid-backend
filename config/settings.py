@@ -5,7 +5,8 @@ from urllib.parse import parse_qs, unquote, urlparse
 BASE_DIR = Path(__file__).resolve().parent.parent
 ON_VERCEL = os.environ.get("VERCEL") == "1"
 DEBUG = os.environ.get("DJANGO_DEBUG", "0" if ON_VERCEL else "1") == "1"
-FAKE_WALLET_ENABLED = DEBUG
+# This academic marketplace has no bank gateway: credit is explicitly simulated.
+FAKE_WALLET_ENABLED = os.environ.get("DEMO_WALLET_ENABLED", "1") == "1"
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "development-only-change-before-deploying")
 if not DEBUG and SECRET_KEY == "development-only-change-before-deploying":
     raise RuntimeError("Set DJANGO_SECRET_KEY in production.")
