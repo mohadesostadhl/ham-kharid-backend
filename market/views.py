@@ -108,6 +108,13 @@ class CategoryViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = s.CategorySerializer
     pagination_class = None
 
+    def create(self, request):
+        services.require_seller(request.user)
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data, status=201)
+
 
 class ProductViewSet(viewsets.GenericViewSet):
     serializer_class = s.ProductSerializer

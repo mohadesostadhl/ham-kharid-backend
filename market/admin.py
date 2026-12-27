@@ -29,21 +29,71 @@ class MarketplaceUserAdmin(UserAdmin):
     search_fields = (*UserAdmin.search_fields, "display_name")
 
 
+class SellerScopedAdmin:
+    owner_path = "seller"
+
+    def is_seller(self, request):
+        return (
+            request.user.is_active and request.user.role == "seller" and not request.user.is_staff
+        )
+
+    def has_module_permission(self, request):
+        return self.is_seller(request) or super().has_module_permission(request)
+
+    def has_view_permission(self, request, obj=None):
+        if self.is_seller(request):
+            return obj is None or self.get_queryset(request).filter(pk=obj.pk).exists()
+        return super().has_view_permission(request, obj)
+
+    def has_change_permission(self, request, obj=None):
+        if self.is_seller(request):
+            return self.has_view_permission(request, obj)
+        return super().has_change_permission(request, obj)
+
+    def has_add_permission(self, request):
+        return self.is_seller(request) or super().has_add_permission(request)
+
+    def has_delete_permission(self, request, obj=None):
+        if self.is_seller(request):
+            return False
+        return super().has_delete_permission(request, obj)
+
+    def get_queryset(self, request):
+        queryset = super().get_queryset(request)
+        if self.is_seller(request) and self.owner_path:
+            return queryset.filter(**{self.owner_path: request.user})
+        return queryset
+
+
 @admin.register(Category)
-class CategoryAdmin(admin.ModelAdmin):
+class CategoryAdmin(SellerScopedAdmin, admin.ModelAdmin):
+    owner_path = None
     list_display = ("name", "slug")
     search_fields = ("name", "slug")
     prepopulated_fields = {"slug": ("name",)}
 
+    def has_change_permission(self, request, obj=None):
+        if self.is_seller(request):
+            return False
+        return super().has_change_permission(request, obj)
+
 
 @admin.register(Product)
-class ProductAdmin(admin.ModelAdmin):
+class ProductAdmin(SellerScopedAdmin, admin.ModelAdmin):
     list_display = ("name", "seller", "category", "retail_price", "unit")
     list_filter = ("category", "visual")
     search_fields = ("name", "description", "seller__username")
     autocomplete_fields = ("seller", "category")
     readonly_fields = ("created_at",)
     list_select_related = ("seller", "category")
+
+    def get_exclude(self, request, obj=None):
+        return ("seller",) if self.is_seller(request) else super().get_exclude(request, obj)
+
+    def save_model(self, request, obj, form, change):
+        if self.is_seller(request):
+            obj.seller = request.user
+        super().save_model(request, obj, form, change)
 
     def formfield_for_foreignkey(self, db_field, request, **kwargs):
         if db_field.name == "seller":
@@ -84,7 +134,8 @@ class CampaignAdminForm(ModelForm):
 
 
 @admin.register(Campaign)
-class CampaignAdmin(admin.ModelAdmin):
+class CampaignAdmin(SellerScopedAdmin, admin.ModelAdmin):
+    owner_path = "product__seller"
     form = CampaignAdminForm
     list_display = (
         "title",
@@ -101,6 +152,11 @@ class CampaignAdmin(admin.ModelAdmin):
     readonly_fields = ("status", "reserved_quantity", "created_at")
     list_select_related = ("product",)
     actions = ("publish", "settle")
+
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        if db_field.name == "product" and self.is_seller(request):
+            kwargs["queryset"] = Product.objects.filter(seller=request.user)
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)
 
     def get_readonly_fields(self, request, obj=None):
         if obj and obj.status != Campaign.Status.DRAFT:
@@ -137,7 +193,12 @@ class TransactionAdmin(admin.ModelAdmin):
 
 
 @admin.register(Reservation)
-class ReservationAdmin(TransactionAdmin):
+class ReservationAdmin(SellerScopedAdmin, TransactionAdmin):
+    owner_path = "campaign__product__seller"
+
+    def has_add_permission(self, request):
+        return False
+
     list_display = ("id", "buyer", "campaign", "quantity", "status", "created_at")
     list_filter = ("status",)
     search_fields = ("buyer__username", "campaign__title")
@@ -150,7 +211,12 @@ class ReservationAdmin(TransactionAdmin):
 
 
 @admin.register(Order)
-class OrderAdmin(TransactionAdmin):
+class OrderAdmin(SellerScopedAdmin, TransactionAdmin):
+    owner_path = "reservation__campaign__product__seller"
+
+    def has_add_permission(self, request):
+        return False
+
     list_display = ("id", "reservation", "unit_price", "quantity", "status", "created_at")
     list_filter = ("status",)
     search_fields = ("reservation__buyer__username", "reservation__campaign__title")
