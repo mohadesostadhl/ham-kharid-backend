@@ -14,6 +14,9 @@ dependencies = [
 [dependency-groups]
 dev = ["ruff>=0.14,<0.15"]
 
+[tool.vercel.scripts]
+build = "python manage.py migrate --noinput"
+
 [tool.ruff]
 line-length = 100
 target-version = "py313"
