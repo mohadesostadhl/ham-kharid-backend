@@ -1,5 +1,19 @@
 # Hamkharid API
 
+## مشخصات تحویل — این قسمت را دانشجو تکمیل کند
+
+- نام و نام خانوادگی: **تکمیل شود**
+- شماره دانشجویی: **تکمیل شود**
+- زمان نوبت ارائه: **تکمیل شود**؛ کد را چهار ساعت قبل از نوبت فریز کنید.
+- ارزش پیشنهادی: خرید مصرف‌کننده با تعداد کم و قیمت عمده در جشنوارهٔ محدود برند.
+- سایت: https://ham-kharid-frontend.vercel.app/
+- API و ادمین: https://ham-kharid-backend.vercel.app/admin/
+- مخزن: https://github.com/mohadesostadhl/ham-kharid-backend
+- فرانت‌اند: https://github.com/mohadesostadhl/ham-kharid-frontend
+- فروشندهٔ نمونه آنلاین: `catalog_demo` / `Hamkharid-Sample-2026!`؛ فقط برای دادهٔ نمونه.
+- خریدار: ثبت‌نام مستقل در سایت؛ مدیر کامل: حساب خصوصی ساخته‌شده با createsuperuser.
+- ممیزی: https://ham-kharid-frontend.vercel.app/delivery
+
 Final four-phase delivery, test accounts, admin setup and remaining external steps:
 [FINAL_DELIVERY.md](docs/FINAL_DELIVERY.md). AI assistance: [AI_DISCLOSURE.md](AI_DISCLOSURE.md).
 
