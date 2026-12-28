@@ -1,5 +1,8 @@
 # Hamkharid API
 
+راهنمای ساخت superuser محلی یا روی Neon و بازیابی رمز: [ADMIN_SETUP.md](docs/ADMIN_SETUP.md).
+ساخت superuser محلی حسابی روی Production ایجاد نمی‌کند؛ اتصال DATABASE_URL باید متعلق به Neon باشد.
+
 ## مشخصات تحویل — این قسمت را دانشجو تکمیل کند
 
 - نام و نام خانوادگی: **تکمیل شود**

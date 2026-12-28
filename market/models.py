@@ -12,6 +12,7 @@ class User(AbstractUser):
     role = models.CharField(max_length=10, choices=Role, default=Role.BUYER)
     display_name = models.CharField(max_length=100)
     wallet_balance = models.PositiveBigIntegerField(default=0)
+    REQUIRED_FIELDS = ["email", "display_name"]
 
 
 class Category(models.Model):
